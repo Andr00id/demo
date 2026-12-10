@@ -1,0 +1,71 @@
+{% extends 'shop/base.html' %}
+
+{% block title %}Тропа — {{ product.product_name }}{% endblock %}
+
+{% block content %}
+<a href="{% url 'catalog' %}" class="btn">← Назад в каталог</a>
+
+{% if error %}
+<div style="background: #ff8080; padding: 10px; margin: 15px 0;"><b>Ошибка!</b> {{ error }}</div>
+{% endif %}
+{% if info %}
+<div style="background: #D2F6E7; padding: 10px; margin: 15px 0;"><b>Информация:</b> {{ info }}</div>
+{% endif %}
+
+<div style="border: 1px solid #000; padding: 20px; margin-top: 15px; display: flex; gap: 20px;">
+	<img src="/media/{{ image_name }}" alt="Фото" style="width: 220px; height: 180px; object-fit: contain; border: 1px solid #ccc;">
+	<div>
+		<h2>{{ product.production.production }} | {{ product.product_name }}</h2>
+		<p><b>Категория:</b> {{ product.category.category }}</p>
+		<p><b>Материал:</b> {{ product.material }}</p>
+		<p><b>Описание:</b> {{ product.description }}</p>
+		<p style="font-size: 20px;"><b>Цена со скидкой:</b> {{ actual_price }} руб.</p>
+	</div>
+</div>
+
+<div style="background: #D2F6E7; padding: 15px; margin-top: 20px;">
+	<h3>Выбор исполнения и количества</h3>
+	<form method="post" style="display: flex; gap: 15px; align-items: center;">
+		{% csrf_token %}
+		<input type="hidden" name="action" value="add">
+
+		<select name="stock_id" style="padding: 8px;">
+			{% for s in stocks %}
+			<option value="{{ s.id }}">
+				{{ s.variant.variant }} (остаток: {{ s.quantity_for_order }} шт.)
+			</option>
+			{% endfor %}
+		</select>
+
+		<input type="number" name="quantity" value="1" min="1" required style="padding: 8px; width: 80px;">
+		<button type="submit" class="btn">Добавить в заказ</button>
+	</form>
+</div>
+
+{% if cart %}
+<div style="border: 2px solid #70B2AF; padding: 15px; margin-top: 20px;">
+	<h3>Текущий заказ</h3>
+	{% for item in cart %}
+	<div style="border-bottom: 1px solid #ccc; padding: 8px 0;">
+		<b>{{ item.product_name }}</b> ({{ item.variant_name }}) — {{ item.quantity }} шт. × {{ item.price }} руб. = <b>{{ item.subtotal }} руб.</b>
+	</div>
+	{% endfor %}
+
+	<h3>Итого: {{ total_cart_sum }} руб.</h3>
+
+	<div style="display: flex; gap: 15px;">
+		<form method="post">
+			{% csrf_token %}
+			<input type="hidden" name="action" value="confirm">
+			<button type="submit" class="btn">Подтвердить заказ</button>
+		</form>
+
+		<form method="post" onsubmit="return confirm('Вы уверены, что хотите отменить заказ?');">
+			{% csrf_token %}
+			<input type="hidden" name="action" value="cancel">
+			<button type="submit" style="background: #ff8080; border: none; padding: 8px 15px; cursor: pointer;">Отказаться от заказа</button>
+		</form>
+	</div>
+</div>
+{% endif %}
+{% endblock %}

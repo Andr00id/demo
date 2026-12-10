@@ -1,29 +1,50 @@
 {% extends 'shop/base.html' %}
 
-{% block title %}Чудо Обувь — Каталог товаров{% endblock %}
+{% block title %}Тропа — Каталог{% endblock %}
 
 {% block content %}
 <h1>Каталог товаров</h1>
 
+{% if user_name %}
+<form method="get" style="background-color: #D2F6E7; padding: 15px; margin-bottom: 20px; display: flex; gap: 15px;">
+    <input type="text" name="search" value="{{ search }}" placeholder="Поиск..." oninput="this.form.submit()" autofocus style="flex: 1; padding: 8px;">
+
+    <select name="category" onchange="this.form.submit()" style="padding: 8px;">
+        <option value="0">Все категории</option>
+        {% for c in categories %}
+            <option value="{{ c.id }}" {% if cat_id == c.id %}selected{% endif %}>{{ c.category }}</option>
+        {% endfor %}
+    </select>
+
+    <select name="sort" onchange="this.form.submit()" style="padding: 8px;">
+        <option value="">Без сортировки</option>
+        <option value="asc" {% if sort == 'asc' %}selected{% endif %}>Сначала дешевле</option>
+        <option value="desc" {% if sort == 'desc' %}selected{% endif %}>Сначала дороже</option>
+    </select>
+</form>
+{% endif %}
+
 {% for card in cards %}
 <div style="border: 1px solid #000; padding: 15px; margin-bottom: 15px; display: flex; align-items: center; justify-content: space-between; background-color: {{ card.bg_color }};">
 
-	<div style="width: 130px; height: 100px; display: flex; align-items: center; justify-content: center; border: 1px solid #ccc; background: #FFFFFF;">
-		<img src="/media/{{ card.image_name }}" alt="Фото" style="max-width: 100%; max-height: 100%;">
-	</div>
+    <img src="/media/{{ card.image_name }}" alt="Фото" style="width: 130px; height: 100px; object-fit: contain; background: #fff;">
 
-	<div style="flex: 1; padding: 0 20px;">
-		<div style="font-size: 20px; font-weight: bold; text-align: center; margin-bottom: 8px;">
-			{{ card.production }} | {{ card.name }}
-		</div>
-		<div><b>Категория:</b> {{ card.category }}</div>
-		<div><b>Количество:</b> {{ card.stock_text }}</div>
-		<div><b>Материал:</b> {{ card.material }}</div>
-	</div>
+    <div style="flex: 1; padding: 0 20px;">
+        <div style="font-size: 20px; font-weight: bold; text-align: center; margin-bottom: 8px;">
+            {% if user_name %}
+                <a href="{% url 'product_detail' card.id %}" style="color: #000;">{{ card.production }} | {{ card.name }}</a>
+            {% else %}
+                {{ card.production }} | {{ card.name }}
+            {% endif %}
+        </div>
+        <div><b>Категория:</b> {{ card.category }}</div>
+        <div><b>Количество:</b> {{ card.stock_text }}</div>
+        <div><b>Материал:</b> {{ card.material }}</div>
+    </div>
 
-	<div style="min-width: 130px; text-align: right; font-size: 20px; font-weight: bold;">
-		{{ card.price }} руб.
-	</div>
+    <div style="min-width: 130px; text-align: right; font-size: 20px; font-weight: bold;">
+        {{ card.price }} руб.
+    </div>
 
 </div>
 {% endfor %}

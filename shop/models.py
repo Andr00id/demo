@@ -15,9 +15,12 @@ class Categories(models.Model):
         managed = False
         db_table = 'categories'
 
+    def __str__(self):
+        return self.category or ''
+
 
 class OrderItems(models.Model):
-    order = models.ForeignKey('Orders', models.DO_NOTHING, blank=True, null=True)
+    order = models.ForeignKey('Orders', models.CASCADE, blank=True, null=True)
     product = models.ForeignKey('Products', models.DO_NOTHING, blank=True, null=True)
     variant = models.ForeignKey('Variants', models.DO_NOTHING, blank=True, null=True)
     quantity = models.IntegerField(blank=True, null=True)
@@ -36,6 +39,8 @@ class Orders(models.Model):
         managed = False
         db_table = 'orders'
 
+    def __str__(self):
+        return f"Заказ №{self.id} от {self.order_date}"
 
 class Production(models.Model):
     production = models.TextField(blank=True, null=True)
@@ -43,6 +48,9 @@ class Production(models.Model):
     class Meta:
         managed = False
         db_table = 'production'
+
+    def __str__(self):
+        return self.production or ''
 
 
 class Products(models.Model):
@@ -60,6 +68,10 @@ class Products(models.Model):
         managed = False
         db_table = 'products'
 
+    def __str__(self):
+        prod = self.production.production if self.production else ''
+        return f"{prod} | {self.product_name}"
+
 
 class Roles(models.Model):
     role = models.TextField(blank=True, null=True)
@@ -67,6 +79,9 @@ class Roles(models.Model):
     class Meta:
         managed = False
         db_table = 'roles'
+
+    def __str__(self):
+        return self.role or ''
 
 
 class Stocks(models.Model):
@@ -86,6 +101,9 @@ class Subcategory(models.Model):
         managed = False
         db_table = 'subcategory'
 
+    def __str__(self):
+        return self.subcategory or ''
+
 
 class Users(models.Model):
     surname = models.TextField(blank=True, null=True)
@@ -98,6 +116,9 @@ class Users(models.Model):
         managed = False
         db_table = 'users'
 
+    def __str__(self):
+        return f"{self.surname or ''} {self.first_name or ''} {self.second_name or ''}".strip()
+
 
 class Variants(models.Model):
     variant = models.TextField(blank=True, null=True)
@@ -105,3 +126,6 @@ class Variants(models.Model):
     class Meta:
         managed = False
         db_table = 'variants'
+
+    def __str__(self):
+        return self.variant or ''

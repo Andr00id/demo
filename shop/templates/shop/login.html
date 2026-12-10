@@ -1,0 +1,26 @@
+{% extends 'shop/base.html' %}
+
+{% block title %}Тропа — Авторизация{% endblock %}
+
+{% block content %}
+<div style="max-width: 400px; margin: 40px auto; background-color: #D2F6E7; padding: 20px;">
+	<h2>Вход в систему</h2>
+
+	{% if error %}
+	<div style="background: #ff8080; padding: 10px; margin-bottom: 15px;">
+		<b>Ошибка!</b> {{ error }}
+	</div>
+	{% endif %}
+
+	<form method="post">
+		{% csrf_token %}
+		<label>Логин:</label><br>
+		<input type="text" name="login" required placeholder="Например: n.borisova" style="width: 100%; padding: 8px; margin: 10px 0; box-sizing: border-box;">
+		<button type="submit" class="btn" style="width: 100%;">Войти</button>
+	</form>
+
+	<p style="text-align: center;">
+		<a href="{% url 'catalog' %}">← Назад в каталог</a>
+	</p>
+</div>
+{% endblock %}
